@@ -30,8 +30,8 @@ android {
     defaultConfig {
         applicationId "studio.ai.monopolyaibanker"
         minSdkVersion 24
-        targetSdkVersion 35
-        versionCode 3
+        targetSdkVersion 36
+        versionCode 4
         versionName "1.2"
 
         manifestPlaceholders = [admobAppId: admobAppId]
