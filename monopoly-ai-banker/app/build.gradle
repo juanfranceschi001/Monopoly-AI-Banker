@@ -31,8 +31,8 @@ android {
         applicationId "studio.ai.monopolyaibanker"
         minSdkVersion 24
         targetSdkVersion 36
-        versionCode 4
-        versionName "1.2"
+        versionCode 5
+        versionName "1.2.1"
 
         manifestPlaceholders = [admobAppId: admobAppId]
         buildConfigField "String", "ADMOB_BANNER_AD_UNIT_ID", "\"${admobBannerAdUnitId}\""
@@ -78,4 +78,9 @@ dependencies {
     implementation 'androidx.core:core:1.13.1'
     implementation 'androidx.webkit:webkit:1.12.1'
     implementation 'com.google.android.gms:play-services-ads:23.5.0'
+
+    // Play Services pulls in fragment 1.1.0 / activity 1.0.0, which Play Console
+    // flags as outdated SDKs. Pin current versions explicitly.
+    implementation 'androidx.fragment:fragment:1.9.1'
+    implementation 'androidx.activity:activity:1.13.0'
 }
