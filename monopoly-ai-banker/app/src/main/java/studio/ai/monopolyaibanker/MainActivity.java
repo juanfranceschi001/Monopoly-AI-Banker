@@ -33,7 +33,7 @@ import java.text.SimpleDateFormat;
 import java.util.Locale;
 
 /**
- * Loads the Monopoly AI Banker web app in a WebView with a persistent AdMob
+ * Loads the Game Night Banker web app in a WebView with a persistent AdMob
  * banner docked at the bottom -- a TWA (used previously) is a full-screen
  * Custom Tab with no layout to dock a native view in, so this app is a
  * plain WebView shell instead.

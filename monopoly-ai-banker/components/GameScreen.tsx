@@ -213,7 +213,7 @@ const GameScreen: React.FC<GameScreenProps> = ({ players, updatePlayers, onExit 
               <div className="grid grid-cols-2 gap-4">
                 <button 
                   onClick={() => setActiveScannerFor(player.id)}
-                  className="flex items-center justify-center gap-2 py-4 bg-[#E21B22] text-white btn-monopoly font-black uppercase tracking-tighter"
+                  className="flex items-center justify-center gap-2 py-4 bg-[#6B3FA0] text-white btn-monopoly font-black uppercase tracking-tighter"
                 >
                   <Scan className="w-5 h-5 stroke-[3]" />
                   AI SCAN
@@ -232,7 +232,7 @@ const GameScreen: React.FC<GameScreenProps> = ({ players, updatePlayers, onExit 
       </main>
 
       {/* Floating Bottom Action Bar with Safe Area Bottom Padding */}
-      <div className="fixed bottom-0 left-0 right-0 p-6 bg-gradient-to-t from-[#D4E9D4] via-[#D4E9D4]/95 to-transparent pointer-events-none safe-pb">
+      <div className="fixed bottom-0 left-0 right-0 p-6 bg-gradient-to-t from-[#FFF6E5] via-[#FFF6E5]/95 to-transparent pointer-events-none safe-pb">
         <div className="max-w-md mx-auto pointer-events-auto">
           <button 
             onClick={handleTransferInit}
@@ -322,7 +322,7 @@ const GameScreen: React.FC<GameScreenProps> = ({ players, updatePlayers, onExit 
               )}
             </div>
 
-            <div className="p-6 bg-[#D4E9D4] border-t-4 border-black">
+            <div className="p-6 bg-[#FFF6E5] border-t-4 border-black">
               <button 
                 onClick={() => setConfirmTransfer(true)}
                 className="w-full bg-[#1FB25A] text-white py-5 border-4 border-black font-black text-xl shadow-[6px_6px_0px_0px_rgba(0,0,0,1)] active:translate-x-1 active:translate-y-1 active:shadow-none"
@@ -344,7 +344,7 @@ const GameScreen: React.FC<GameScreenProps> = ({ players, updatePlayers, onExit 
             <h3 className="text-3xl font-black mb-2 tracking-tighter">CONFIRM?</h3>
             <p className="text-black mb-8 font-bold leading-tight">
               SENDING <span className="text-green-600 font-black text-xl">${transfer.amount}</span> FROM <br/>
-              <span className="bg-[#E21B22] text-white px-2 py-0.5 inline-block mt-2">{players.find(p => p.id === transfer.fromId)?.name.toUpperCase()}</span> TO <br/>
+              <span className="bg-[#6B3FA0] text-white px-2 py-0.5 inline-block mt-2">{players.find(p => p.id === transfer.fromId)?.name.toUpperCase()}</span> TO <br/>
               <span className="bg-[#00A2D9] text-white px-2 py-0.5 inline-block mt-2">{players.find(p => p.id === transfer.toId)?.name.toUpperCase()}</span>
             </p>
             <div className="flex flex-col gap-4">
@@ -399,7 +399,7 @@ const GameScreen: React.FC<GameScreenProps> = ({ players, updatePlayers, onExit 
                   </button>
                   <button
                     onClick={() => adjustManagedBalance(-1)}
-                    className="flex items-center justify-center gap-2 py-4 bg-[#E21B22] text-white btn-monopoly font-black uppercase tracking-tighter"
+                    className="flex items-center justify-center gap-2 py-4 bg-[#6B3FA0] text-white btn-monopoly font-black uppercase tracking-tighter"
                   >
                     <Minus className="w-5 h-5 stroke-[3]" /> SUBTRACT
                   </button>
@@ -492,7 +492,7 @@ const GameScreen: React.FC<GameScreenProps> = ({ players, updatePlayers, onExit 
                               <div className="flex items-center gap-1">
                                 <button
                                   onClick={() => updatePropertyField(player.id, i, 'hotels', (prop.hotels || 0) - 1)}
-                                  className="p-2 border-2 border-black bg-[#E21B22] text-white shrink-0"
+                                  className="p-2 border-2 border-black bg-[#6B3FA0] text-white shrink-0"
                                 >
                                   <Minus className="w-3 h-3 stroke-[3]" />
                                 </button>

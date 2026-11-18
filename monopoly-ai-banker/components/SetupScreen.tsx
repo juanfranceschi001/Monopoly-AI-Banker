@@ -32,10 +32,10 @@ const SetupScreen: React.FC<SetupScreenProps> = ({ onStartGame }) => {
   return (
     <div className="min-h-screen flex flex-col items-center justify-center p-6 max-w-lg mx-auto">
       <div className="text-center mb-10 transform -rotate-1">
-        <div className="bg-[#E21B22] border-4 border-black px-8 py-4 inline-block shadow-[8px_8px_0px_0px_rgba(0,0,0,1)]">
-          <h1 className="text-5xl font-black text-white tracking-tighter italic">MONOPOLY</h1>
+        <div className="bg-[#6B3FA0] border-4 border-black rounded-3xl px-8 py-4 inline-block shadow-[8px_8px_0px_0px_rgba(0,0,0,1)]">
+          <h1 className="text-4xl font-black text-[#FFD84D] tracking-tight leading-none">Game Night</h1>
         </div>
-        <p className="text-black uppercase tracking-[0.3em] text-sm font-black mt-4 bg-white/80 inline-block px-4 py-1 border-2 border-black">AI BANKER</p>
+        <p className="text-black uppercase tracking-[0.3em] text-sm font-black mt-4 bg-white/80 inline-block px-4 py-1 border-2 border-black rounded-full">AI Banker</p>
       </div>
 
       <div className="w-full bg-white border-4 border-black shadow-[10px_10px_0px_0px_rgba(0,0,0,0.1)] p-6 mb-8">

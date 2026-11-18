@@ -65,7 +65,7 @@ const App: React.FC = () => {
       
       {/* Footer Branding */}
       <footer className="fixed bottom-0 w-full text-center py-4 pointer-events-none opacity-20 hidden md:block">
-        <p className="text-[10px] font-black tracking-tighter text-slate-900">GEMINI AI POWERED MONOPOLY SYSTEM v1.0</p>
+        <p className="text-[10px] font-black tracking-tighter text-slate-900">AI-POWERED GAME NIGHT BANKER</p>
       </footer>
     </div>
   );
