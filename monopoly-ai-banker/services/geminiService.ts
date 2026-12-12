@@ -1,5 +1,5 @@
 
-import { FlipScanResult, ScanResult } from "../types";
+import { BlackjackScanResult, FlipScanResult, ScanResult } from "../types";
 
 const isRetryable = (status: number) => status === 503 || status === 429;
 
@@ -41,3 +41,7 @@ export const analyzeMonopolyImage = async (base64Image: string): Promise<ScanRes
 // Card-flip scorer: the AI only reads which cards are showing; the app does the math.
 export const analyzeFlipHand = async (base64Image: string): Promise<FlipScanResult> =>
   (await scanWithRetry(base64Image, "/analyze-flip")) as FlipScanResult;
+
+// Blackjack: the AI only reads card ranks; the app works out totals and payouts.
+export const analyzeBlackjackHand = async (base64Image: string): Promise<BlackjackScanResult> =>
+  (await scanWithRetry(base64Image, "/analyze-cards")) as BlackjackScanResult;

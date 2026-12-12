@@ -3,11 +3,14 @@ import React, { useState, useEffect } from 'react';
 import SetupScreen from './components/SetupScreen';
 import GameScreen from './components/GameScreen';
 import FlipScreen from './components/FlipScreen';
-import { Player, AppScreen, FlipGame, GameMode } from './types';
+import BlackjackScreen from './components/BlackjackScreen';
+import { Player, AppScreen, FlipGame, GameMode, BlackjackGame } from './types';
 import { FLIP_DEFAULT_TARGET } from './utils/flipScoring';
+import { BJ_STARTING_CHIPS } from './utils/blackjack';
 
 const BANKER_STORAGE_KEY = 'monopoly_ai_state';
 const FLIP_STORAGE_KEY = 'card_flip_state';
+const BLACKJACK_STORAGE_KEY = 'blackjack_state';
 const LAST_MODE_STORAGE_KEY = 'game_night_last_mode';
 
 const loadJson = (key: string): any => {
@@ -25,6 +28,7 @@ const App: React.FC = () => {
   const [screen, setScreen] = useState<AppScreen>('setup');
   const [players, setPlayers] = useState<Player[]>([]);
   const [flipGame, setFlipGame] = useState<FlipGame | null>(null);
+  const [bjGame, setBjGame] = useState<BlackjackGame | null>(null);
 
   // Restore whichever game was open last (banker and card-flip games are saved separately).
   useEffect(() => {
@@ -32,12 +36,19 @@ const App: React.FC = () => {
     const flip = loadJson(FLIP_STORAGE_KEY) as FlipGame | null;
     const hasBanker = banker?.players?.length > 0;
     const hasFlip = flip?.players?.length > 0 && Array.isArray(flip.rounds);
+    const bj = loadJson(BLACKJACK_STORAGE_KEY) as BlackjackGame | null;
+    const hasBj = bj?.players?.length > 0 && !!bj.chips && Array.isArray(bj.rounds);
     if (hasBanker) setPlayers(banker.players);
     if (hasFlip) setFlipGame(flip);
+    if (hasBj) setBjGame(bj);
 
+    // Reopen the game that was on screen last; otherwise any saved one.
     const lastMode = localStorage.getItem(LAST_MODE_STORAGE_KEY) as GameMode | null;
-    if (hasFlip && (lastMode === 'flip' || !hasBanker)) setScreen('flip');
+    if (lastMode === 'blackjack' && hasBj) setScreen('blackjack');
+    else if (lastMode === 'flip' && hasFlip) setScreen('flip');
     else if (hasBanker) setScreen('game');
+    else if (hasFlip) setScreen('flip');
+    else if (hasBj) setScreen('blackjack');
   }, []);
 
   // Persist players to local storage whenever they change
@@ -58,12 +69,26 @@ const App: React.FC = () => {
   }, [flipGame]);
 
   useEffect(() => {
+    if (bjGame) {
+      localStorage.setItem(BLACKJACK_STORAGE_KEY, JSON.stringify(bjGame));
+    } else {
+      localStorage.removeItem(BLACKJACK_STORAGE_KEY);
+    }
+  }, [bjGame]);
+
+  useEffect(() => {
+    if (screen === 'blackjack') localStorage.setItem(LAST_MODE_STORAGE_KEY, 'blackjack');
     if (screen === 'game') localStorage.setItem(LAST_MODE_STORAGE_KEY, 'banker');
     if (screen === 'flip') localStorage.setItem(LAST_MODE_STORAGE_KEY, 'flip');
   }, [screen]);
 
   const startGame = (initialPlayers: Player[], mode: GameMode) => {
-    if (mode === 'flip') {
+    if (mode === 'blackjack') {
+      const chips: Record<string, number> = {};
+      initialPlayers.forEach(p => { chips[p.id] = BJ_STARTING_CHIPS; });
+      setBjGame({ players: initialPlayers, chips, startingChips: BJ_STARTING_CHIPS, rounds: [], lastBets: {} });
+      setScreen('blackjack');
+    } else if (mode === 'flip') {
       setFlipGame({ players: initialPlayers, rounds: [], target: FLIP_DEFAULT_TARGET });
       setScreen('flip');
     } else {
@@ -90,6 +115,13 @@ const App: React.FC = () => {
     }
   };
 
+  const exitBlackjackGame = () => {
+    if (window.confirm("Are you sure you want to end this blackjack game?")) {
+      setBjGame(null);
+      setScreen('setup');
+    }
+  };
+
   return (
     <div className="min-h-screen bg-slate-50 font-sans antialiased">
       {screen === 'setup' && (
@@ -109,6 +141,14 @@ const App: React.FC = () => {
           game={flipGame}
           updateGame={setFlipGame}
           onExit={exitFlipGame}
+        />
+      )}
+
+      {screen === 'blackjack' && bjGame && (
+        <BlackjackScreen
+          game={bjGame}
+          updateGame={setBjGame}
+          onExit={exitBlackjackGame}
         />
       )}
 

@@ -1,6 +1,6 @@
 
 import React, { useState } from 'react';
-import { Plus, User, Trash2, Play, Coins, Layers } from 'lucide-react';
+import { Plus, User, Trash2, Play, Coins, Layers, Spade } from 'lucide-react';
 import { GameMode, Player } from '../types';
 import { PLAYER_COLORS, INITIAL_BALANCE } from '../constants';
 
@@ -39,23 +39,24 @@ const SetupScreen: React.FC<SetupScreenProps> = ({ onStartGame }) => {
         <p className="text-black uppercase tracking-[0.3em] text-sm font-black mt-4 bg-white/80 inline-block px-4 py-1 border-2 border-black rounded-full">AI Banker</p>
       </div>
 
-      <div className="w-full grid grid-cols-2 gap-3 mb-6">
+      <div className="w-full grid grid-cols-3 gap-2 mb-6">
         {([
-          { id: 'banker' as GameMode, label: 'Banker', sub: 'Money & properties', Icon: Coins },
-          { id: 'flip' as GameMode, label: 'Card Flip Scorer', sub: 'Race to 200 points', Icon: Layers },
+          { id: 'banker' as GameMode, label: 'Banker', sub: 'Money & deeds', Icon: Coins },
+          { id: 'flip' as GameMode, label: 'Card Flip Scorer', sub: 'Race to 200', Icon: Layers },
+          { id: 'blackjack' as GameMode, label: 'Blackjack 21', sub: 'Chips & hands', Icon: Spade },
         ]).map(({ id, label, sub, Icon }) => (
           <button
             key={id}
             onClick={() => setMode(id)}
-            className={`p-4 border-4 border-black text-left transition-all ${
+            className={`p-3 border-4 border-black text-left transition-all ${
               mode === id
                 ? 'bg-[#6B3FA0] text-white shadow-[5px_5px_0px_0px_rgba(0,0,0,1)]'
                 : 'bg-white text-black'
             }`}
           >
             <Icon className={`w-6 h-6 mb-2 ${mode === id ? 'text-[#FFD84D]' : 'text-[#6B3FA0]'}`} />
-            <span className="block font-black text-base leading-tight uppercase tracking-tight">{label}</span>
-            <span className={`block text-[10px] font-black uppercase tracking-widest mt-1 ${mode === id ? 'text-white/70' : 'text-slate-400'}`}>{sub}</span>
+            <span className="block font-black text-sm leading-tight uppercase tracking-tight">{label}</span>
+            <span className={`block text-[9px] font-black uppercase tracking-wider mt-1 ${mode === id ? 'text-white/70' : 'text-slate-400'}`}>{sub}</span>
           </button>
         ))}
       </div>

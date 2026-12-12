@@ -84,6 +84,26 @@ const FLIP_RESPONSE_SCHEMA = {
   required: ["numbers", "modifiers", "hasX2", "duplicate"],
 };
 
+const CARDS_PROMPT = `Analyze this photo of one blackjack hand made of standard playing cards.
+List the rank of every face-up playing card you can clearly see, one entry per card, including repeats.
+Use only these ranks: A, 2, 3, 4, 5, 6, 7, 8, 9, 10, J, Q, K. Suits do not matter.
+Ignore face-down cards, jokers, chips and anything that is not a playing card.
+Return clean JSON. If no cards are visible, return an empty array.`;
+
+const CARDS_RESPONSE_SCHEMA = {
+  type: "OBJECT",
+  properties: {
+    cards: {
+      type: "ARRAY",
+      items: {
+        type: "STRING",
+        enum: ["A", "2", "3", "4", "5", "6", "7", "8", "9", "10", "J", "Q", "K"],
+      },
+    },
+  },
+  required: ["cards"],
+};
+
 interface ScanKind {
   prompt: string;
   schema: unknown;
@@ -92,6 +112,7 @@ interface ScanKind {
 const SCAN_KINDS: Record<string, ScanKind> = {
   "/analyze": { prompt: PROMPT, schema: RESPONSE_SCHEMA },
   "/analyze-flip": { prompt: FLIP_PROMPT, schema: FLIP_RESPONSE_SCHEMA },
+  "/analyze-cards": { prompt: CARDS_PROMPT, schema: CARDS_RESPONSE_SCHEMA },
 };
 
 const CORS_HEADERS = {

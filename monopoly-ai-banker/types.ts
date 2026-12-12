@@ -14,7 +14,7 @@ export interface Player {
   color: string;
 }
 
-export type AppScreen = 'setup' | 'game' | 'flip' | 'player-detail';
+export type AppScreen = 'setup' | 'game' | 'flip' | 'blackjack' | 'player-detail';
 
 export interface ScanResult {
   detectedMoney: {
@@ -25,7 +25,7 @@ export interface ScanResult {
   totalValue: number;
 }
 
-export type GameMode = 'banker' | 'flip';
+export type GameMode = 'banker' | 'flip' | 'blackjack';
 
 /** One player's kept cards for a single round of the card-flip scorer. */
 export interface FlipHand {
@@ -46,4 +46,24 @@ export interface FlipScanResult {
   modifiers: number[];
   hasX2: boolean;
   duplicate: boolean;
+}
+
+export type CardRank = 'A' | '2' | '3' | '4' | '5' | '6' | '7' | '8' | '9' | '10' | 'J' | 'Q' | 'K';
+export type BJOutcome = 'win' | 'lose' | 'push' | 'blackjack';
+
+export interface BJHand {
+  cards: CardRank[];
+  doubled: boolean;
+}
+
+export interface BlackjackGame {
+  players: Player[];
+  chips: Record<string, number>;      // playerId -> current stack
+  startingChips: number;
+  rounds: Record<string, number>[];   // playerId -> chip change that round
+  lastBets: Record<string, number>;   // pre-fills the next round's bets
+}
+
+export interface BlackjackScanResult {
+  cards: string[];
 }
