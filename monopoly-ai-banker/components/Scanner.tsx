@@ -1,13 +1,12 @@
 
 import React, { useState, useRef } from 'react';
 import { Camera, Upload, Loader2, Check, X } from 'lucide-react';
-import { analyzeMonopolyImage } from '../services/geminiService';
-import { ScanResult } from '../types';
+import { analyzeFlipHand, analyzeMonopolyImage } from '../services/geminiService';
+import { FlipScanResult, ScanResult } from '../types';
 
-interface ScannerProps {
-  onScanComplete: (result: ScanResult) => void;
-  onClose: () => void;
-}
+type ScannerProps =
+  | { kind?: 'banker'; onScanComplete: (result: ScanResult) => void; onClose: () => void }
+  | { kind: 'flip'; onScanComplete: (result: FlipScanResult) => void; onClose: () => void };
 
 // Camera photos can be 8-15MB at full resolution -- base64-encoding,
 // uploading, and having Gemini process that is slow and unnecessary for
@@ -48,7 +47,9 @@ const resizeImageToBase64 = (file: File): Promise<string> => {
   });
 };
 
-const Scanner: React.FC<ScannerProps> = ({ onScanComplete, onClose }) => {
+const Scanner: React.FC<ScannerProps> = (props) => {
+  const { onClose } = props;
+  const isFlip = props.kind === 'flip';
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const fileInputRef = useRef<HTMLInputElement>(null);
@@ -67,9 +68,15 @@ const Scanner: React.FC<ScannerProps> = ({ onScanComplete, onClose }) => {
     try {
       const base64String = await resizeImageToBase64(file);
       console.log("Scanner: resized image base64 length=" + base64String.length);
-      const result = await analyzeMonopolyImage(base64String);
-      console.log("Scanner: result=" + JSON.stringify(result));
-      onScanComplete(result);
+      if (props.kind === 'flip') {
+        const result = await analyzeFlipHand(base64String);
+        console.log("Scanner: flip result=" + JSON.stringify(result));
+        props.onScanComplete(result);
+      } else {
+        const result = await analyzeMonopolyImage(base64String);
+        console.log("Scanner: result=" + JSON.stringify(result));
+        props.onScanComplete(result);
+      }
     } catch (e) {
       console.error("Scanner: analysis failed.", e);
       const message = e instanceof Error ? e.message : "";
@@ -86,8 +93,12 @@ const Scanner: React.FC<ScannerProps> = ({ onScanComplete, onClose }) => {
     <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/80 p-4">
       <div className="bg-white rounded-2xl w-full max-w-md overflow-hidden shadow-2xl">
         <div className="p-6 text-center">
-          <h2 className="text-2xl font-bold mb-2">AI Asset Scanner</h2>
-          <p className="text-slate-500 mb-6">Take a photo of your money or properties to automatically update your balance.</p>
+          <h2 className="text-2xl font-bold mb-2">{isFlip ? 'AI Card Scanner' : 'AI Asset Scanner'}</h2>
+          <p className="text-slate-500 mb-6">
+            {isFlip
+              ? "Lay out this player's face-up cards and take a photo. You can fix anything before saving."
+              : 'Take a photo of your money or properties to automatically update your balance.'}
+          </p>
 
           {loading ? (
             <div className="flex flex-col items-center py-12">

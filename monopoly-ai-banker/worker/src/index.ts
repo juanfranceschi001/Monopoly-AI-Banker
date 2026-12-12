@@ -64,6 +64,36 @@ const RESPONSE_SCHEMA = {
   required: ["detectedMoney", "detectedProperties", "totalValue"],
 };
 
+const FLIP_PROMPT = `Analyze this photo of one player's face-up cards from a press-your-luck number card game.
+Identify:
+1. Number cards (values 0 through 12). List each number card you see, including repeats.
+2. Plus-modifier cards (+2, +4, +6, +8, +10). List the value of each one.
+3. Whether a "x2" (times two) card is visible.
+Ignore action cards such as Freeze, Flip Three and Second Chance.
+Set "duplicate" to true if the same number appears on two or more number cards.
+Return clean JSON. Only include clearly visible cards. If nothing is visible, return empty arrays.`;
+
+const FLIP_RESPONSE_SCHEMA = {
+  type: "OBJECT",
+  properties: {
+    numbers: { type: "ARRAY", items: { type: "NUMBER" } },
+    modifiers: { type: "ARRAY", items: { type: "NUMBER" } },
+    hasX2: { type: "BOOLEAN" },
+    duplicate: { type: "BOOLEAN" },
+  },
+  required: ["numbers", "modifiers", "hasX2", "duplicate"],
+};
+
+interface ScanKind {
+  prompt: string;
+  schema: unknown;
+}
+
+const SCAN_KINDS: Record<string, ScanKind> = {
+  "/analyze": { prompt: PROMPT, schema: RESPONSE_SCHEMA },
+  "/analyze-flip": { prompt: FLIP_PROMPT, schema: FLIP_RESPONSE_SCHEMA },
+};
+
 const CORS_HEADERS = {
   "Access-Control-Allow-Origin": "https://franceschiindustries.com",
   "Access-Control-Allow-Methods": "POST, OPTIONS",
@@ -76,7 +106,7 @@ interface AttemptResult {
   text: string;
 }
 
-async function callModel(model: string, image: string, apiKey: string): Promise<AttemptResult> {
+async function callModel(model: string, image: string, apiKey: string, kind: ScanKind): Promise<AttemptResult> {
   const url = `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent`;
   const upstream = await fetch(`${url}?key=${apiKey}`, {
     method: "POST",
@@ -86,13 +116,13 @@ async function callModel(model: string, image: string, apiKey: string): Promise<
         {
           parts: [
             { inlineData: { mimeType: "image/jpeg", data: image } },
-            { text: PROMPT },
+            { text: kind.prompt },
           ],
         },
       ],
       generationConfig: {
         responseMimeType: "application/json",
-        responseSchema: RESPONSE_SCHEMA,
+        responseSchema: kind.schema,
       },
     }),
   });
@@ -101,10 +131,10 @@ async function callModel(model: string, image: string, apiKey: string): Promise<
 }
 
 /** Tries each model in order, moving on only from capacity-related (503/429) failures. */
-async function callWithFallback(image: string, apiKey: string): Promise<AttemptResult> {
+async function callWithFallback(image: string, apiKey: string, kind: ScanKind): Promise<AttemptResult> {
   let lastResult: AttemptResult | null = null;
   for (const model of GEMINI_MODELS) {
-    const result = await callModel(model, image, apiKey);
+    const result = await callModel(model, image, apiKey, kind);
     if (result.ok) return result;
     console.error(`Gemini ${model} error ${result.status}: ${result.text}`);
     lastResult = result;
@@ -127,7 +157,8 @@ export default {
       return json({ status: "ok" });
     }
 
-    if (url.pathname !== "/analyze") {
+    const kind = SCAN_KINDS[url.pathname];
+    if (!kind) {
       return json({ error: "not found" }, 404);
     }
 
@@ -153,15 +184,15 @@ export default {
       return json({ error: "missing image" }, 400);
     }
 
-    console.log(`analyze request: base64 length=${image.length}`);
+    console.log(`${url.pathname} request: base64 length=${image.length}`);
 
-    let result = await callWithFallback(image, env.GEMINI_API_KEY);
+    let result = await callWithFallback(image, env.GEMINI_API_KEY, kind);
 
     if (!result.ok && RETRYABLE_STATUS.has(result.status)) {
       // Every model in the chain was busy -- worth one full pass again
       // after a short wait, since these blips are usually brief.
       await new Promise((resolve) => setTimeout(resolve, FULL_CHAIN_RETRY_DELAY_MS));
-      result = await callWithFallback(image, env.GEMINI_API_KEY);
+      result = await callWithFallback(image, env.GEMINI_API_KEY, kind);
     }
 
     if (!result.ok) {
