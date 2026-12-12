@@ -89,8 +89,10 @@ const Scanner: React.FC<ScannerProps> = (props) => {
     }
   };
 
+  // z-[80] keeps this above every other modal (z-60/70): the card-flip
+  // round sheet opens the scanner on top of itself.
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/80 p-4">
+    <div className="fixed inset-0 z-[80] flex items-center justify-center bg-black/80 p-4">
       <div className="bg-white rounded-2xl w-full max-w-md overflow-hidden shadow-2xl">
         <div className="p-6 text-center">
           <h2 className="text-2xl font-bold mb-2">{isFlip ? 'AI Card Scanner' : 'AI Asset Scanner'}</h2>
