@@ -8,30 +8,44 @@ names anywhere in the listing (no disclaimers naming the brand either).
 Game Night Banker
 
 ## Short description (max 80 chars)
-Snap a photo of play money & property cards. AI tracks every balance.
+AI score keeper for game night: board game banker, card game scores & 21.
 
-(69 chars)
+(73 chars)
 
 ## Full description (max 4000 chars)
-Tired of counting stacks of play money by hand on game night? Game Night
-Banker is an AI companion app that keeps score for you.
+Updated 2026-12-12 for the 3 modes (Banker, Card Flip Scorer, Blackjack 21);
+submitted for review the same day. Keep game names generic (no "Flip 7").
 
-HOW IT WORKS
-- Set up your players at the start of the game.
-- Whenever a player's cash or properties change, snap a photo of their play
-  money or property cards.
-- The AI scanner reads the bills and cards in the photo and updates that
-  player's balance automatically — no manual counting.
+Game Night Banker is the AI score keeper for your game night. Pick a mode, add your players, and let the app do the counting, whether you're playing a board game or a card game.
+
+BANKER: MONEY & PROPERTIES
+- Snap a photo of a player's play money or property cards.
+- The AI scanner reads the bills and cards and updates that player's balance automatically — no manual counting.
+- Quick money transfers between players and a grand total of everyone's cash and properties.
+
+CARD FLIP SCORER
+For press-your-luck number card games where everyone races to 200 points.
+- Tap the number cards, bonus cards and x2 each player kept, and the round score is worked out for you.
+- Busts score zero, and the bonus for seven different numbers is added automatically.
+- Running totals, round history, undo, and a winner screen when someone crosses the finish line.
+
+BLACKJACK 21
+Run a home game of 21 with play chips, no real money involved.
+- Everyone starts with a chip stack and places a bet each round.
+- Tap in each hand and the dealer's hand: aces count as 1 or 11, and busts and blackjacks are spotted for you.
+- Payouts are worked out automatically (blackjack pays 3:2, double down supported), with manual overrides for splits and house rules.
+- Rebuys, round history and undo.
+
+AI PHOTO SCAN IN EVERY MODE
+Snap play money, property cards or the cards in a hand, and the AI fills everything in for you to check before saving.
 
 FEATURES
-- AI-powered photo scanning for play money and property cards
-- Automatic balance tracking for up to 8 players
-- Quick money transfers between players
-- Fast setup — start a new game in seconds
-- Works alongside your physical board game; it replaces the banker's tray,
-  not the board
+- 3 game modes in one app
+- Up to 8 players
+- Games are saved on your phone, so you can pick up where you left off
+- Works alongside your physical games; it replaces the banker's tray and the score sheet, not the game
 
-Perfect for family game night with classic property-trading board games.
+Perfect for family game night, from classic property-trading board games to fast card games.
 
 ## Graphics
 - Icon: store_icon.png (unchanged, generic bill stack)
