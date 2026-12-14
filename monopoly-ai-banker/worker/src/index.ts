@@ -25,9 +25,14 @@ export interface Env {
 // All confirmed working against this API key via a live test call before
 // being added here. gemini-2.5-flash and gemini-2.5-flash-lite are
 // confirmed dead (404 "no longer available to new users").
+// Order checked 2026-12-12 against this project's free-tier limits and a
+// money/deed/card photo test: flash-lite (= gemini-3.5-flash-lite) allows
+// 15 RPM / 500 RPD, read every test photo right in ~1-2s; the others allow
+// only 20 requests/day each (3.8-flash is also often overloaded), so they
+// are overflow backups.
 const GEMINI_MODELS = [
-  "gemini-3.6-flash",
   "gemini-flash-lite-latest",
+  "gemini-3.6-flash",
   "gemini-3.8-flash",
   "gemini-3.5-flash",
 ];
@@ -65,24 +70,53 @@ const RESPONSE_SCHEMA = {
 };
 
 const FLIP_PROMPT = `Analyze this photo of one player's face-up cards from a press-your-luck number card game.
-Identify:
-1. Number cards (values 0 through 12). List each number card you see, including repeats.
-2. Plus-modifier cards (+2, +4, +6, +8, +10). List the value of each one.
-3. Whether a "x2" (times two) card is visible.
-Ignore action cards such as Freeze, Flip Three and Second Chance.
-Set "duplicate" to true if the same number appears on two or more number cards.
-Return clean JSON. Only include clearly visible cards. If nothing is visible, return empty arrays.`;
+List every physical card exactly once, one entry per card, in "cards". For each card:
+- "printedText": the card's main title or big value exactly as printed, e.g. "NINE", "+6", "x2", "FREEZE". Number cards have their number spelled out in words; prefer that word.
+- "kind": "number" for number cards (0 through 12), "modifier" for plus cards (+2, +4, +6, +8, +10 -- always printed WITH a "+" sign), "x2" for the times-two card, "action" for Freeze, Flip Three, Second Chance or anything else.
+- "value": the card's number (for a modifier the amount without the "+"; 0 for x2 and action cards).
+A number card shows its number in two corners, one of them rotated, and cards may lie upside down -- an upside-down 9 can look like 6 and vice versa. Those corner numbers belong to that same card: never list them as extra cards or as modifiers. Use the spelled-out word to decide the number.
+Only include clearly visible cards. If none are visible, return an empty list.`;
 
 const FLIP_RESPONSE_SCHEMA = {
   type: "OBJECT",
   properties: {
-    numbers: { type: "ARRAY", items: { type: "NUMBER" } },
-    modifiers: { type: "ARRAY", items: { type: "NUMBER" } },
-    hasX2: { type: "BOOLEAN" },
-    duplicate: { type: "BOOLEAN" },
+    cards: {
+      type: "ARRAY",
+      items: {
+        type: "OBJECT",
+        properties: {
+          printedText: { type: "STRING" },
+          kind: { type: "STRING", enum: ["number", "modifier", "x2", "action"] },
+          value: { type: "NUMBER" },
+        },
+        required: ["printedText", "kind", "value"],
+        propertyOrdering: ["printedText", "kind", "value"],
+      },
+    },
   },
-  required: ["numbers", "modifiers", "hasX2", "duplicate"],
+  required: ["cards"],
 };
+
+interface FlipCard { printedText: string; kind: string; value: number }
+
+/** Turns the per-card list into the { numbers, modifiers, hasX2, duplicate } shape the app expects. */
+function flipCardsToHand(raw: unknown) {
+  const cards = ((raw as { cards?: FlipCard[] }).cards ?? []);
+  const numbers: number[] = [];
+  const modifiers: number[] = [];
+  let hasX2 = false;
+  for (const c of cards) {
+    if (c.kind === "number" && Number.isInteger(c.value) && c.value >= 0 && c.value <= 12) {
+      numbers.push(c.value);
+    } else if (c.kind === "modifier" && [2, 4, 6, 8, 10].includes(c.value) && c.printedText.includes("+")) {
+      // A real plus card says "+6"; a bare "6" is a misread number-card corner.
+      modifiers.push(c.value);
+    } else if (c.kind === "x2") {
+      hasX2 = true;
+    }
+  }
+  return { numbers, modifiers, hasX2, duplicate: new Set(numbers).size !== numbers.length };
+}
 
 const CARDS_PROMPT = `Analyze this photo of one blackjack hand made of standard playing cards.
 List the rank of every face-up playing card you can clearly see, one entry per card, including repeats.
@@ -107,11 +141,13 @@ const CARDS_RESPONSE_SCHEMA = {
 interface ScanKind {
   prompt: string;
   schema: unknown;
+  /** Optional reshaping of the model's JSON before it is returned to the app. */
+  transform?: (modelJson: unknown) => unknown;
 }
 
 const SCAN_KINDS: Record<string, ScanKind> = {
   "/analyze": { prompt: PROMPT, schema: RESPONSE_SCHEMA },
-  "/analyze-flip": { prompt: FLIP_PROMPT, schema: FLIP_RESPONSE_SCHEMA },
+  "/analyze-flip": { prompt: FLIP_PROMPT, schema: FLIP_RESPONSE_SCHEMA, transform: flipCardsToHand },
   "/analyze-cards": { prompt: CARDS_PROMPT, schema: CARDS_RESPONSE_SCHEMA },
 };
 
@@ -275,7 +311,16 @@ export default {
       return json({ error: "no response from AI" }, 502);
     }
 
-    return new Response(resultText, {
+    let body = resultText;
+    if (kind.transform) {
+      try {
+        body = JSON.stringify(kind.transform(JSON.parse(resultText)));
+      } catch (e) {
+        console.error(`transform failed for ${url.pathname}: ${e} -- ${resultText.slice(0, 300)}`);
+        return json({ error: "unreadable response from AI" }, 502);
+      }
+    }
+    return new Response(body, {
       headers: { "content-type": "application/json", ...CORS_HEADERS },
     });
   },
