@@ -1,6 +1,6 @@
 
 import React, { useState } from 'react';
-import { Settings, X, Scan, ChevronLeft, ChevronRight, Check, Undo2, Trophy, RotateCcw, Layers, Target } from 'lucide-react';
+import { Settings, X, Scan, ChevronLeft, ChevronRight, Check, Undo2, Trophy, RotateCcw, Layers, Target , Gamepad2 } from 'lucide-react';
 import { FlipGame, FlipHand, FlipScanResult } from '../types';
 import Scanner from './Scanner';
 import {
@@ -18,6 +18,7 @@ interface FlipScreenProps {
   game: FlipGame;
   updateGame: (game: FlipGame) => void;
   onExit: () => void;
+  onSwitch: () => void;
 }
 
 interface RoundDraft {
@@ -39,7 +40,7 @@ const handFromScan = (scan: FlipScanResult): FlipHand => {
 
 const chipBase = 'border-2 border-black font-black transition-all active:translate-x-0.5 active:translate-y-0.5';
 
-const FlipScreen: React.FC<FlipScreenProps> = ({ game, updateGame, onExit }) => {
+const FlipScreen: React.FC<FlipScreenProps> = ({ game, updateGame, onExit, onSwitch }) => {
   const [draft, setDraft] = useState<RoundDraft | null>(null);
   const [scanning, setScanning] = useState(false);
   const [showWinner, setShowWinner] = useState(false);
@@ -138,6 +139,10 @@ const FlipScreen: React.FC<FlipScreenProps> = ({ game, updateGame, onExit }) => 
               className="p-2 border-2 border-black bg-slate-50 hover:bg-slate-100 transition-colors shadow-[3px_3px_0px_0px_rgba(0,0,0,1)] active:translate-x-0.5 active:translate-y-0.5 active:shadow-none"
             >
               <Target className="w-6 h-6" />
+            </button>
+            <button onClick={onSwitch} aria-label="Switch game" className="px-2 py-1 border-2 border-black bg-[#FFD84D] hover:bg-yellow-300 transition-colors shadow-[3px_3px_0px_0px_rgba(0,0,0,1)] active:translate-x-0.5 active:translate-y-0.5 active:shadow-none flex flex-col items-center leading-none">
+              <Gamepad2 className="w-5 h-5" />
+              <span className="text-[8px] font-black uppercase tracking-wider mt-0.5">Switch</span>
             </button>
             <button onClick={onExit} className="p-2 border-2 border-black bg-slate-50 hover:bg-slate-100 transition-colors shadow-[3px_3px_0px_0px_rgba(0,0,0,1)] active:translate-x-0.5 active:translate-y-0.5 active:shadow-none">
               <Settings className="w-6 h-6" />

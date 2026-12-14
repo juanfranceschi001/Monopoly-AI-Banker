@@ -1,17 +1,44 @@
 
 import React, { useState } from 'react';
-import { Plus, User, Trash2, Play, Coins, Layers, Spade } from 'lucide-react';
+import { Plus, User, Trash2, Play, Coins, Layers, Spade, RotateCcw, Users } from 'lucide-react';
 import { GameMode, Player } from '../types';
 import { PLAYER_COLORS, INITIAL_BALANCE } from '../constants';
 
 interface SetupScreenProps {
   onStartGame: (players: Player[], mode: GameMode) => void;
+  onResume: (mode: GameMode) => void;
+  /** Players of each mode's saved game (empty when that mode has none). */
+  savedPlayers: Record<GameMode, Player[]>;
+  initialMode: GameMode;
 }
 
-const SetupScreen: React.FC<SetupScreenProps> = ({ onStartGame }) => {
+const MODE_LABELS: Record<GameMode, string> = { banker: 'Banker', flip: 'Card Flip', blackjack: 'Blackjack' };
+
+const SetupScreen: React.FC<SetupScreenProps> = ({ onStartGame, onResume, savedPlayers, initialMode }) => {
   const [players, setPlayers] = useState<Player[]>([]);
   const [newName, setNewName] = useState('');
-  const [mode, setMode] = useState<GameMode>('banker');
+  const [mode, setMode] = useState<GameMode>(initialMode);
+
+  const saved = savedPlayers[mode];
+  const hasSaved = saved.length > 0;
+  // Names from another mode's saved game, offered as a one-tap shortcut.
+  const otherMode = (Object.keys(savedPlayers) as GameMode[]).find(m => m !== mode && savedPlayers[m].length > 0);
+  const reuseNames = players.length === 0 && otherMode ? savedPlayers[otherMode].map(p => p.name) : [];
+
+  const useSamePlayers = () => {
+    setPlayers(reuseNames.slice(0, 8).map((name, i) => ({
+      id: Math.random().toString(36).substr(2, 9),
+      name,
+      balance: INITIAL_BALANCE,
+      properties: [],
+      color: PLAYER_COLORS[i],
+    })));
+  };
+
+  const startNew = () => {
+    if (hasSaved && !window.confirm(`Start a new ${MODE_LABELS[mode]} game? Your saved ${MODE_LABELS[mode]} game will be replaced.`)) return;
+    onStartGame(players, mode);
+  };
 
   const addPlayer = () => {
     if (!newName.trim() || players.length >= 8) return;
@@ -54,12 +81,30 @@ const SetupScreen: React.FC<SetupScreenProps> = ({ onStartGame }) => {
                 : 'bg-white text-black'
             }`}
           >
-            <Icon className={`w-6 h-6 mb-2 ${mode === id ? 'text-[#FFD84D]' : 'text-[#6B3FA0]'}`} />
+            <div className="flex items-start justify-between">
+              <Icon className={`w-6 h-6 mb-2 ${mode === id ? 'text-[#FFD84D]' : 'text-[#6B3FA0]'}`} />
+              {savedPlayers[id].length > 0 && (
+                <span className="text-[8px] font-black uppercase tracking-wider bg-[#1FB25A] text-white border border-black px-1">Saved</span>
+              )}
+            </div>
             <span className="block font-black text-sm leading-tight uppercase tracking-tight">{label}</span>
             <span className={`block text-[9px] font-black uppercase tracking-wider mt-1 ${mode === id ? 'text-white/70' : 'text-slate-400'}`}>{sub}</span>
           </button>
         ))}
       </div>
+
+      {hasSaved && (
+        <button
+          onClick={() => onResume(mode)}
+          className="w-full mb-6 p-4 bg-[#1FB25A] text-white border-4 border-black shadow-[6px_6px_0px_0px_rgba(0,0,0,1)] flex items-center gap-4 text-left active:translate-x-1 active:translate-y-1 active:shadow-none transition-all"
+        >
+          <RotateCcw className="w-8 h-8 shrink-0 stroke-[3]" />
+          <span>
+            <span className="block font-black text-xl uppercase tracking-tight">Resume {MODE_LABELS[mode]} game</span>
+            <span className="block text-xs font-bold text-white/85 truncate">{saved.map(p => p.name).join(', ')}</span>
+          </span>
+        </button>
+      )}
 
       <div className="w-full bg-white border-4 border-black shadow-[10px_10px_0px_0px_rgba(0,0,0,0.1)] p-6 mb-8">
         <h2 className="text-xl font-black mb-6 flex items-center gap-3 border-b-4 border-black pb-2">
@@ -101,6 +146,18 @@ const SetupScreen: React.FC<SetupScreenProps> = ({ onStartGame }) => {
               </button>
             </div>
           ))}
+          {reuseNames.length > 0 && (
+            <button
+              onClick={useSamePlayers}
+              className="w-full p-3 border-2 border-dashed border-black bg-slate-50 hover:bg-white flex items-center gap-3 text-left"
+            >
+              <Users className="w-6 h-6 text-[#6B3FA0] shrink-0" />
+              <span className="min-w-0">
+                <span className="block font-black text-sm uppercase tracking-tight">Same players as {MODE_LABELS[otherMode!]}</span>
+                <span className="block text-xs font-bold text-slate-500 truncate">{reuseNames.join(', ')}</span>
+              </span>
+            </button>
+          )}
           {players.length === 0 && (
             <div className="text-center py-10">
               <User className="w-12 h-12 text-slate-200 mx-auto mb-2" />
@@ -112,7 +169,7 @@ const SetupScreen: React.FC<SetupScreenProps> = ({ onStartGame }) => {
 
       <button
         disabled={players.length < 2}
-        onClick={() => onStartGame(players, mode)}
+        onClick={startNew}
         className={`w-full py-5 flex items-center justify-center gap-4 font-black text-2xl transition-all btn-monopoly
           ${players.length < 2 
             ? 'bg-slate-200 text-slate-400 cursor-not-allowed border-slate-300' 
@@ -120,7 +177,7 @@ const SetupScreen: React.FC<SetupScreenProps> = ({ onStartGame }) => {
           }`}
       >
         <Play className="w-8 h-8 fill-black" />
-        START GAME
+        {hasSaved ? 'START NEW GAME' : 'START GAME'}
       </button>
     </div>
   );

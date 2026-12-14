@@ -101,6 +101,15 @@ const App: React.FC = () => {
     setPlayers(updatedPlayers);
   };
 
+  // Back to the mode picker without ending anything: every mode keeps its saved game.
+  const switchGame = () => setScreen('setup');
+
+  const resumeGame = (mode: GameMode) => {
+    if (mode === 'blackjack' && bjGame) setScreen('blackjack');
+    else if (mode === 'flip' && flipGame) setScreen('flip');
+    else if (mode === 'banker' && players.length > 0) setScreen('game');
+  };
+
   const exitGame = () => {
     if (window.confirm("Are you sure you want to end the current session?")) {
       setPlayers([]);
@@ -125,7 +134,16 @@ const App: React.FC = () => {
   return (
     <div className="min-h-screen bg-slate-50 font-sans antialiased">
       {screen === 'setup' && (
-        <SetupScreen onStartGame={startGame} />
+        <SetupScreen
+          onStartGame={startGame}
+          onResume={resumeGame}
+          savedPlayers={{
+            banker: players,
+            flip: flipGame?.players ?? [],
+            blackjack: bjGame?.players ?? [],
+          }}
+          initialMode={(localStorage.getItem(LAST_MODE_STORAGE_KEY) as GameMode | null) ?? 'banker'}
+        />
       )}
 
       {screen === 'game' && (
@@ -133,6 +151,7 @@ const App: React.FC = () => {
           players={players}
           updatePlayers={updatePlayers}
           onExit={exitGame}
+          onSwitch={switchGame}
         />
       )}
 
@@ -141,6 +160,7 @@ const App: React.FC = () => {
           game={flipGame}
           updateGame={setFlipGame}
           onExit={exitFlipGame}
+          onSwitch={switchGame}
         />
       )}
 
@@ -149,6 +169,7 @@ const App: React.FC = () => {
           game={bjGame}
           updateGame={setBjGame}
           onExit={exitBlackjackGame}
+          onSwitch={switchGame}
         />
       )}
 

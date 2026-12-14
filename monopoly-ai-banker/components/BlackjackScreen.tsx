@@ -1,6 +1,6 @@
 
 import React, { useState } from 'react';
-import { Settings, X, Scan, ChevronLeft, ChevronRight, Check, Undo2, Trophy, Spade, Delete, RotateCcw } from 'lucide-react';
+import { Settings, X, Scan, ChevronLeft, ChevronRight, Check, Undo2, Trophy, Spade, Delete, RotateCcw , Gamepad2 } from 'lucide-react';
 import { BlackjackGame, BlackjackScanResult, BJHand, BJOutcome, CardRank } from '../types';
 import Scanner from './Scanner';
 import { CARD_RANKS, handValue, describeHand, decideOutcome, payout, normalizeRank } from '../utils/blackjack';
@@ -9,6 +9,7 @@ interface BlackjackScreenProps {
   game: BlackjackGame;
   updateGame: (game: BlackjackGame) => void;
   onExit: () => void;
+  onSwitch: () => void;
 }
 
 type Step = 'bets' | 'hand' | 'dealer' | 'results';
@@ -79,7 +80,7 @@ const CardPicker: React.FC<{
   );
 };
 
-const BlackjackScreen: React.FC<BlackjackScreenProps> = ({ game, updateGame, onExit }) => {
+const BlackjackScreen: React.FC<BlackjackScreenProps> = ({ game, updateGame, onExit, onSwitch }) => {
   const [draft, setDraft] = useState<RoundDraft | null>(null);
   const [scanning, setScanning] = useState(false);
 
@@ -204,9 +205,15 @@ const BlackjackScreen: React.FC<BlackjackScreenProps> = ({ game, updateGame, onE
               </p>
             </div>
           </div>
-          <button onClick={onExit} className="p-2 border-2 border-black bg-slate-50 hover:bg-slate-100 transition-colors shadow-[3px_3px_0px_0px_rgba(0,0,0,1)] active:translate-x-0.5 active:translate-y-0.5 active:shadow-none">
-            <Settings className="w-6 h-6" />
-          </button>
+          <div className="flex gap-2 items-center">
+            <button onClick={onSwitch} aria-label="Switch game" className="px-2 py-1 border-2 border-black bg-[#FFD84D] hover:bg-yellow-300 transition-colors shadow-[3px_3px_0px_0px_rgba(0,0,0,1)] active:translate-x-0.5 active:translate-y-0.5 active:shadow-none flex flex-col items-center leading-none">
+              <Gamepad2 className="w-5 h-5" />
+              <span className="text-[8px] font-black uppercase tracking-wider mt-0.5">Switch</span>
+              </button>
+            <button onClick={onExit} className="p-2 border-2 border-black bg-slate-50 hover:bg-slate-100 transition-colors shadow-[3px_3px_0px_0px_rgba(0,0,0,1)] active:translate-x-0.5 active:translate-y-0.5 active:shadow-none">
+              <Settings className="w-6 h-6" />
+            </button>
+          </div>
         </div>
       </header>
 
