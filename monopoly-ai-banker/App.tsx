@@ -12,6 +12,7 @@ const BANKER_STORAGE_KEY = 'monopoly_ai_state';
 const FLIP_STORAGE_KEY = 'card_flip_state';
 const BLACKJACK_STORAGE_KEY = 'blackjack_state';
 const LAST_MODE_STORAGE_KEY = 'game_night_last_mode';
+const SESSION_STARTED_KEY = 'game_night_session_started';
 
 const loadJson = (key: string): any => {
   const saved = localStorage.getItem(key);
@@ -41,6 +42,14 @@ const App: React.FC = () => {
     if (hasBanker) setPlayers(banker.players);
     if (hasFlip) setFlipGame(flip);
     if (hasBj) setBjGame(bj);
+
+    // A fresh app launch opens the lobby (saved games show a Resume button
+    // there). sessionStorage survives the shell's reload when the user comes
+    // back from another app but not a new launch, so only those reloads
+    // reopen the game that was on screen.
+    const freshLaunch = !sessionStorage.getItem(SESSION_STARTED_KEY);
+    sessionStorage.setItem(SESSION_STARTED_KEY, '1');
+    if (freshLaunch) return;
 
     // Reopen the game that was on screen last; otherwise any saved one.
     const lastMode = localStorage.getItem(LAST_MODE_STORAGE_KEY) as GameMode | null;
